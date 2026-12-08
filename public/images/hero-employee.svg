@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" preserveAspectRatio="xMidYMid meet">
+  <!-- Employee illustration (static — no animation): person + laptop on a desk, palette from design.md. -->
+  <rect width="960" height="480" fill="#061B3D" />
+  <rect x="120" y="400" width="720" height="8" fill="#061B3D" opacity="0.6" />
+  <!-- Laptop -->
+  <rect x="340" y="260" width="260" height="110" rx="8" fill="#061B3D" stroke="#F4F500" stroke-width="3" />
+  <!-- Laptop screen -->
+  <rect x="354" y="274" width="232" height="82" rx="2" fill="#A8D7F7" />
+  <!-- Screen code lines -->
+  <g font-family="JetBrains Mono, monospace" font-size="13" fill="#061B3D">
+    <text x="362" y="293">readyToAssist();</text>
+    <text x="362" y="307">interview.ask();</text>
+    <text x="362" y="321">answer.evaluate()</text>
+    <text x="362" y="335">feedback.report()</text>
+    <text x="362" y="349">next interview...</text>
+  </g>
+  <!-- Person -->
+  <circle cx="500" cy="130" r="58" fill="#A8D7F7" />
+  <rect x="470" y="76" width="60" height="14" rx="7" fill="#061B3D" />
+  <rect x="440" y="198" width="120" height="150" fill="#061B3D" stroke="#F4F500" stroke-width="3" />
+  <rect x="460" y="348" width="80" height="60" fill="#061B3D" />
+  <rect x="460" y="404" width="80" height="8" fill="#061B3D" opacity="0.7" />
+</svg>

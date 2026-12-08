@@ -1,0 +1,9 @@
+node_modules
+.next
+.env*
+design.md
+rules.md
+security.md
+prod.md
+package-lock.json
+prisma/schema.prisma

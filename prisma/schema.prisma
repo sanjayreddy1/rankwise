@@ -1,0 +1,127 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// auth.md — Security Policy (security.md):
+//   - Users (email + bcrypt password hash), sessions (JWT via NextAuth),
+//     transcripts stored only against the owning user, minimal data collection.
+// ---------------------------------------------------------------------------
+model User {
+  id            String       @id @default(cuid())
+  email         String       @unique
+  name          String
+  passwordHash  String       @map("password_hash")
+  isVerified    Boolean      @default(false)
+  role          String       @default("user") // "user" | "admin"
+  shareCode     String?      // admin login share code
+  otpCode       String?      // pending OTP code for email confirmation (OTP flow)
+  otpExpiresAt  DateTime?    // OTP expiry (OTP flow)
+  sessions      Session[]
+  interviews    Interview[]
+  meetings      Meeting[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// prod.md — Core Features: Setup, Question Engine, Mock Interview,
+// Voice Input, Evaluation, Code Round, Behavioral Round, Feedback, Dashboard.
+// ---------------------------------------------------------------------------
+model Session {
+  id            String       @id @default(cuid())
+  user          User         @relation(fields: [userId], references: [id])
+  userId        String
+  state         String       @default("SETUP")
+  role          String
+  level         String
+  topic         String
+  difficulty    String
+  rounds        Int
+  followupDepth Int
+  mode          String       @default("text")
+  questions     Json         @default("[]")
+  cursor        Int          @default(0)
+  interviewId   String?
+  interview     Interview?   @relation(fields: [interviewId], references: [id])
+  jd            String?      // practice mode: job description provided by user
+  resume        String?      // practice mode: user resume
+  evals         AnswerEval[]
+  transcripts   Transcript[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+// rules.md — Evaluation: Gemini rubric judge (0–10) with justification,
+// rubric criteria used, strengths, improvements, and delivery metrics.
+// rules.md §4: star/sentiment/confidence indicators for behavioral rounds.
+// rules.md §3: score, justification, rubric criteria, voice metrics.
+model AnswerEval {
+  id            String   @id @default(cuid())
+  session       Session  @relation(fields: [sessionId], references: [id])
+  sessionId     String
+  questionIdx   Int
+  questionText  String
+  answerText    String
+  metrics       Json?
+  score         Int
+  justification String
+  rubricUsed    Json
+  strengths     Json
+  improvements  Json
+  star          String?
+  sentiment     String?
+  confidence    String?
+  codeResult    Json?
+  createdAt     DateTime @default(now())
+}
+
+// security.md §4: raw audio is deleted after transcription (unless the user
+// opts in to save it); we store the transcription text + metrics against the user.
+model Transcript {
+  id        String   @id @default(cuid())
+  session   Session  @relation(fields: [sessionId], references: [id])
+  sessionId String
+  userId    String
+  text      String
+  metrics   Json?
+  createdAt DateTime @default(now())
+}
+
+/**
+ * Attend interviews: created by admins with a JD + multiple candidate resumes
+ * (users enter the generated code to attend). ATS analysis flags candidates
+ * who passed and should be scheduled (rules.md §3, security.md).
+ */
+model Interview {
+  id          String    @id @default(cuid())
+  user        User      @relation(fields: [userId], references: [id])
+  userId      String    // the admin who created it
+  jd          String    // job description (attached by admin)
+  code        String    @unique // interview access code given to candidates
+  status      String    @default("active") // "active" | "scheduled"
+  candidates  Json      @default("[]") // [{ email, resume, atsScore, atsPass }]
+  sessions    Session[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+/**
+ * WebRTC Face-to-Face Video Meetings: created by admin/host with a title and
+ * invitee email list. Candidates and interviewers join via code or direct link.
+ */
+model Meeting {
+  id        String   @id @default(cuid())
+  host      User     @relation(fields: [hostId], references: [id])
+  hostId    String
+  title     String
+  code      String   @unique
+  status    String   @default("active") // "active" | "ended"
+  invitees  Json     @default("[]") // [{ email: string, invitedAt: string }]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

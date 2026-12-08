@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <defs>
+    <linearGradient id="favicon-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A3E635" />
+      <stop offset="100%" stop-color="#38BDF8" />
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="8" fill="#0A2540" stroke="url(#favicon-grad)" stroke-width="2" />
+  <!-- Stylized R Monogram -->
+  <path d="M10 22V10H17.5C19.5 10 21 11.2 21 13C21 14.8 19.5 16 17.5 16H13.5M15.5 16L21 22" stroke="#A3E635" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="21" cy="9.5" r="1.75" fill="#38BDF8" />
+</svg>
